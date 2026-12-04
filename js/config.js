@@ -1,6 +1,6 @@
 // ===== EDIT THESE =====
 window.BWF = {
-  ownerEmail: "you@example.com", // owner receives a copy of every quote/booking
+  ownerEmail: "buildwithfaith8@gmail.com", // owner receives a copy of every quote/booking
   whatsapp: "2348106100296", // WhatsApp number, country code, no +
   phone: "+2348161257889",
   upwork:
