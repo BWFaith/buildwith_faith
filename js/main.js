@@ -277,7 +277,9 @@ $$("form[data-mail]").forEach((f) =>
 // floating widgets
 const fab = document.createElement("div");
 fab.className = "fab";
-fab.innerHTML = `<a class="f-up" href="${BWF.upwork}" target="_blank" rel="noopener">⬆<span>Hire on Upwork</span></a><a class="f-wa" href="https://wa.me/${BWF.whatsapp}?text=Hi%20Buildwith_Faith" target="_blank" rel="noopener" aria-label="WhatsApp">💬<span>WhatsApp</span></a><a class="f-call" href="tel:${BWF.phone}" aria-label="Call">📞<span>Call us</span></a><button class="f-ai" aria-label="Open AI assistant">✨<span>Ask Faith AI</span></button>`;
+const ic = (f) =>
+  `<img class="fi" src="${f}" alt="" width="22" height="22">`;
+fab.innerHTML = `<a class="f-up" href="${BWF.upwork}" target="_blank" rel="noopener" aria-label="Hire on Upwork">${ic("assets/images/upwork-icon.svg")}<span>Hire on Upwork</span></a><a class="f-wa" href="https://wa.me/${BWF.whatsapp}?text=Hi%20Buildwith_Faith" target="_blank" rel="noopener" aria-label="WhatsApp">${ic("assets/images/whatsapp-svgrepo-com.svg")}<span>WhatsApp</span></a><a class="f-call" href="tel:${BWF.phone}" aria-label="Call">📞<span>Call us</span></a><button class="f-ai" aria-label="Open AI assistant">${ic("assets/images/chat-svgrepo-com.svg")}<span>Ask Faith AI</span></button>`;
 document.body.append(fab);
 const ch = document.createElement("div");
 ch.className = "chat";
@@ -352,3 +354,628 @@ if (
     dvEl.style.setProperty("--rx", 3 - y * 8 + "deg");
   });
 }
+/* Buildwith_Faith multi-step quote form. Edit the PRICING block only. */
+(() => {
+  const root = document.getElementById("qq");
+  if (!root) return;
+  /* ================= PRICING (edit me) ================= */
+  const CFG = {
+    // Price multiplier per $1 of price. NGN is YOUR local rate, not the market rate.
+    rate: {
+      USD: 1,
+      EUR: 0.92,
+      GBP: 0.79,
+      AUD: 1.52,
+      CAD: 1.37,
+      NGN: 700,
+    },
+    round: {
+      USD: 1,
+      EUR: 5,
+      GBP: 5,
+      AUD: 5,
+      CAD: 5,
+      NGN: 500,
+    }, // prices round to this step
+    cap: 25, // max suggested pages/screens for a budget
+    // n=name, u=unit, p=price per unit (USD), b=setup fee (USD), from=lowest budget tier index offered
+    svc: {
+      web: {
+        n: "Website",
+        u: "page",
+        p: 50,
+        b: 100,
+        from: 0,
+      },
+      app: {
+        n: "Mobile app",
+        u: "screen",
+        p: 80,
+        b: 300,
+        from: 3,
+      },
+      auto: {
+        n: "AI automation",
+        u: "workflow",
+        p: 100,
+        b: 100,
+        from: 1,
+      },
+      mkt: {
+        n: "Digital marketing",
+        u: "channel",
+        p: 100,
+        b: 50,
+        from: 0,
+      },
+      brand: {
+        n: "Branding",
+        u: "deliverable",
+        p: 60,
+        b: 90,
+        from: 0,
+      },
+    },
+    // extra features: [name, USD price]
+    ex: {
+      seo: ["SEO setup", 40],
+      copy: ["Professional copywriting", 60],
+      blog: ["Blog / CMS", 60],
+      ana: ["Analytics & tracking", 30],
+      mail: ["Email & CRM automation", 80],
+      bot: ["AI chatbot", 120],
+      book: ["Booking system", 150],
+      acc: ["User accounts & login", 200],
+      ecom: ["E-commerce & payments", 300],
+      brand: ["Logo & brand kit", 150],
+      lang: ["Multi-language", 120],
+      care: ["1 month maintenance", 60],
+    },
+    // extras pre-selected for each budget tier (by tier number, 0 = lowest)
+    inc: [
+      [],
+      [],
+      ["seo", "copy"],
+      ["seo", "copy", "blog"],
+      ["seo", "copy", "blog", "ana"],
+      ["seo", "copy", "blog", "ana", "mail"],
+      ["seo", "copy", "blog", "ana", "mail", "book"],
+      ["seo", "copy", "blog", "ana", "mail", "book", "bot"],
+      [
+        "seo",
+        "copy",
+        "blog",
+        "ana",
+        "mail",
+        "book",
+        "bot",
+        "acc",
+        "care",
+      ],
+      [
+        "seo",
+        "copy",
+        "blog",
+        "ana",
+        "mail",
+        "book",
+        "bot",
+        "acc",
+        "care",
+        "ecom",
+        "brand",
+        "lang",
+      ],
+    ],
+    usd: [
+      [150, 200],
+      [200, 350],
+      [350, 500],
+      [500, 750],
+      [750, 1000],
+      [1000, 1500],
+      [1500, 2500],
+      [2500, 5000],
+      [5000, 10000],
+      [10000, Infinity],
+    ],
+    ngn: [
+      [80000, 150000],
+      [150000, 350000],
+      [350000, 500000],
+      [500000, 750000],
+      [750000, 1000000],
+      [1000000, Infinity],
+    ],
+    names: {
+      USD: "USD – US Dollar",
+      NGN: "NGN – Nigerian Naira",
+      EUR: "EUR – Euro",
+      GBP: "GBP – British Pound",
+      AUD: "AUD – Australian Dollar",
+      CAD: "CAD – Canadian Dollar",
+    },
+  };
+  /* ===================================================== */
+  const $ = (s) => root.querySelector(s),
+    $$ = (s) => [...root.querySelectorAll(s)];
+  const tz =
+    Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const S = {
+    svc: "web",
+    cur: tz === "Africa/Lagos" ? "NGN" : "USD",
+    tier: null,
+    qty: 1,
+    ex: new Set(),
+    step: 1,
+    cc: "NG",
+  };
+  const fmt = (v) =>
+    new Intl.NumberFormat(
+      S.cur === "NGN" ? "en-NG" : "en-US",
+      {
+        style: "currency",
+        currency: S.cur,
+        maximumFractionDigits: 0,
+      },
+    ).format(v);
+  const P = (usd) => {
+    const r = CFG.round[S.cur];
+    return Math.round((usd * CFG.rate[S.cur]) / r) * r;
+  };
+  const nice = (v) =>
+    v < 1000
+      ? Math.round(v / 10) * 10
+      : v < 10000
+        ? Math.round(v / 50) * 50
+        : Math.round(v / 100) * 100;
+  const tiers = () =>
+    S.cur === "USD"
+      ? CFG.usd
+      : S.cur === "NGN"
+        ? CFG.ngn
+        : CFG.usd.map(([a, b]) => [
+            nice(a * CFG.rate[S.cur]),
+            isFinite(b)
+              ? nice(b * CFG.rate[S.cur])
+              : Infinity,
+          ]);
+  const label = (t) =>
+    isFinite(t[1])
+      ? `${fmt(t[0])} – ${fmt(t[1])}`
+      : `${fmt(t[0])}+`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function plan() {
+    const t = tiers()[S.tier],
+      s = CFG.svc[S.svc],
+      inc = CFG.inc[S.tier] || [],
+      ex = inc.reduce((n, k) => n + P(CFG.ex[k][1]), 0),
+      b = P(s.b),
+      u = P(s.p),
+      hi = isFinite(t[1]) ? t[1] : t[0] * 1.5,
+      tg = (t[0] + hi) / 2;
+    const q = clamp(
+        Math.floor((tg - b - ex) / u),
+        1,
+        CFG.cap,
+      ),
+      qm = isFinite(t[1])
+        ? clamp(Math.floor((t[1] - b - ex) / u), q, CFG.cap)
+        : CFG.cap;
+    return { q, qm, inc };
+  }
+  function lines() {
+    const s = CFG.svc[S.svc],
+      L = [
+        ["Project setup & design", P(s.b)],
+        [
+          `${S.qty} ${S.qty > 1 ? s.u + "s" : s.u} × ${fmt(P(s.p))}`,
+          S.qty * P(s.p),
+        ],
+      ];
+    S.ex.forEach((k) =>
+      L.push([CFG.ex[k][0], P(CFG.ex[k][1])]),
+    );
+    return L;
+  }
+  const total = () => lines().reduce((a, l) => a + l[1], 0);
+  /* ---------- render ---------- */
+  function renderSvc() {
+    $("#svc").innerHTML = Object.entries(CFG.svc)
+      .map(
+        ([k, s]) =>
+          `<label class="opt"><input type="radio" name="svc" value="${k}" ${k === S.svc ? "checked" : ""}><span><b>${s.n}</b></span></label>`,
+      )
+      .join("");
+  }
+  function renderTiers() {
+    const f = CFG.svc[S.svc].from;
+    $("#tiers").innerHTML = tiers()
+      .map((t, i) =>
+        i < f
+          ? ""
+          : `<label class="opt"><input type="radio" name="tier" value="${i}" ${S.tier === i ? "checked" : ""}><span><b>${label(t)}</b></span></label>`,
+      )
+      .join("");
+  }
+  function renderScope() {
+    if (S.tier == null) return;
+    const p = plan(),
+      s = CFG.svc[S.svc];
+    $("#unit").textContent = s.u + "s";
+    $("#qty").value = S.qty;
+    $("#hint").textContent =
+      `Recommended for your budget: ${p.q}${p.qm > p.q ? "–" + p.qm : ""} ${s.u}${p.qm > 1 ? "s" : ""}. Each extra ${s.u} adds ${fmt(P(s.p))}.`;
+    $("#extras").innerHTML = Object.entries(CFG.ex)
+      .map(
+        ([k, [n, c]]) =>
+          `<label class="chk"><input type="checkbox" value="${k}" ${S.ex.has(k) ? "checked" : ""}>${n}${p.inc.includes(k) ? ' <em class="inc">suggested</em>' : ""}<small>+${fmt(P(c))}</small></label>`,
+      )
+      .join("");
+  }
+  function est() {
+    const q = root.querySelector.bind(root);
+    if (S.tier == null) {
+      q("#qlist").innerHTML = "";
+      q("#qtot").textContent = "—";
+      q("#qtot2").textContent = "—";
+      q("#qbud").textContent = "";
+      q("#qnote").textContent =
+        "Choose a budget range to see your estimate.";
+      q("#qnote").className = "qn";
+      return;
+    }
+    const t = tiers()[S.tier],
+      tot = total();
+    q("#qlist").innerHTML = lines()
+      .map(
+        (l) =>
+          `<li><span>${l[0]}</span><b>${fmt(l[1])}</b></li>`,
+      )
+      .join("");
+    q("#qtot").textContent = fmt(tot);
+    q("#qtot2").textContent = fmt(tot);
+    q("#qbud").textContent = "Your budget: " + label(t);
+    const n = q("#qnote");
+    n.className = "qn";
+    if (isFinite(t[1]) && tot > t[1]) {
+      n.textContent =
+        "This is above your budget range. Remove an extra or reduce the quantity to fit, or keep it and we will advise on the call.";
+      n.className = "qn warn";
+    } else if (tot < t[0] * 0.7) {
+      n.textContent =
+        "Your budget leaves room for more features. We will tailor the rest with you on the call.";
+    } else
+      n.textContent =
+        "This is an estimate. Final scope and price are confirmed after a short call.";
+  }
+  function show(n, scroll) {
+    S.step = n;
+    $$("[data-s]").forEach(
+      (e) => (e.hidden = +e.dataset.s !== n),
+    );
+    root.querySelector("#qbar").style.width = n * 20 + "%";
+    root.querySelector("#qs").innerHTML = [
+      "Project",
+      "Budget",
+      "Scope",
+      "Details",
+      "Review",
+    ]
+      .map(
+        (t, i) =>
+          `<span class="${i + 1 === n ? "on" : i + 1 < n ? "ok" : ""}">${i + 1}. ${t}</span>`,
+      )
+      .join("");
+    $("#qback").hidden = n === 1;
+    $("#qnext").hidden = n === 5;
+    $("#qsub").hidden = n !== 5;
+    if (n === 3) renderScope();
+    if (n === 5) review();
+    if (scroll)
+      root.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+  }
+  function applyTier() {
+    const p = plan();
+    S.qty = p.q;
+    S.ex = new Set(p.inc);
+  }
+  /* ---------- country picker ---------- */
+  const CC =
+    "AF93 AL355 DZ213 AS1684 AD376 AO244 AI1264 AG1268 AR54 AM374 AW297 AU61 AT43 AZ994 BS1242 BH973 BD880 BB1246 BY375 BE32 BZ501 BJ229 BM1441 BT975 BO591 BA387 BW267 BR55 IO246 VG1284 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 KY1345 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CK682 CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1767 DO1809 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FK500 FO298 FJ679 FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GI350 GR30 GL299 GD1473 GP590 GU1671 GT502 GG44 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IM44 IL972 IT39 JM1876 JP81 JE44 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 MX52 FM691 MD373 MC377 MN976 ME382 MS1664 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 NU683 KP850 MK389 MP1670 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1787 QA974 RE262 RO40 RU7 RW250 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TK690 TO676 TT1868 TN216 TR90 TM993 TC1649 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA39 VE58 VN84 VI1340 WF681 EH212 YE967 ZM260 ZW263"
+      .split(" ")
+      .map((x) => ({ c: x.slice(0, 2), d: x.slice(2) }));
+  let dn;
+  try {
+    dn = new Intl.DisplayNames(["en"], { type: "region" });
+  } catch {}
+  CC.forEach((o) => {
+    o.n = (dn && dn.of(o.c)) || o.c;
+    o.f = String.fromCodePoint(
+      ...[...o.c].map((ch) => 127397 + ch.charCodeAt(0)),
+    );
+  });
+  CC.sort((a, b) => a.n.localeCompare(b.n));
+  const lang = (navigator.language || "").split("-")[1];
+  S.cc =
+    tz === "Africa/Lagos"
+      ? "NG"
+      : CC.some((o) => o.c === (lang || "").toUpperCase())
+        ? lang.toUpperCase()
+        : "NG";
+  const cur = () => CC.find((o) => o.c === S.cc);
+  function ccDraw(q = "") {
+    q = q.trim().toLowerCase().replace("+", "");
+    const r = CC.filter(
+      (o) =>
+        !q ||
+        o.n.toLowerCase().includes(q) ||
+        o.d.startsWith(q) ||
+        o.c.toLowerCase() === q,
+    ).sort(
+      (a, b) =>
+        b.n.toLowerCase().startsWith(q) -
+        a.n.toLowerCase().startsWith(q),
+    );
+    $("#ccl").innerHTML =
+      r
+        .map(
+          (o) =>
+            `<li role="option" data-c="${o.c}">${o.f} ${o.n} <b>+${o.d}</b></li>`,
+        )
+        .join("") || '<li class="none">No match</li>';
+  }
+  function ccSet(c) {
+    S.cc = c;
+    $("#ccf").textContent = cur().f;
+    $("#ccd").textContent = "+" + cur().d;
+  }
+  function ccToggle(open) {
+    $("#ccp").hidden = !open;
+    $("#ccb").setAttribute("aria-expanded", open);
+    if (open) {
+      $("#ccs").value = "";
+      ccDraw();
+      $("#ccs").focus();
+    }
+  }
+  $("#ccb").onclick = () => ccToggle($("#ccp").hidden);
+  $("#ccs").oninput = (e) => ccDraw(e.target.value);
+  $("#ccs").onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const f = $("#ccl li[data-c]");
+      if (f) {
+        ccSet(f.dataset.c);
+        ccToggle(false);
+      }
+    }
+    if (e.key === "Escape") ccToggle(false);
+  };
+  $("#ccl").onclick = (e) => {
+    const li = e.target.closest("li[data-c]");
+    if (li) {
+      ccSet(li.dataset.c);
+      ccToggle(false);
+      $("#qphone").focus();
+    }
+  };
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".cc")) $("#ccp").hidden = true;
+  });
+  /* ---------- validation ---------- */
+  const msg = (t, err = 1) => {
+    const m = root.querySelector("#qmsg");
+    m.textContent = t;
+    m.className = "msg" + (err ? " err" : "");
+    m.style.display = t ? "block" : "none";
+  };
+  const phone = () =>
+    "+" +
+    cur().d +
+    " " +
+    $("#qphone")
+      .value.replace(/[^\d]/g, "")
+      .replace(/^0+/, "");
+  function valid(n) {
+    msg("", 0);
+    if (n === 2 && S.tier == null) {
+      msg("Please choose a budget range to continue.");
+      return false;
+    }
+    if (n === 4) {
+      const nm = $("#qname").value.trim(),
+        em = $("#qemail").value.trim(),
+        ph = $("#qphone").value.replace(/\D/g, "");
+      if (nm.length < 2) {
+        msg("Please enter your full name.");
+        $("#qname").focus();
+        return false;
+      }
+      if (!/^\S+@\S+\.\S+$/.test(em)) {
+        msg("Please enter a valid email address.");
+        $("#qemail").focus();
+        return false;
+      }
+      if (ph.length < 6 || ph.length > 14) {
+        msg(
+          "Please enter a valid WhatsApp or phone number (without the country code).",
+        );
+        $("#qphone").focus();
+        return false;
+      }
+      if (
+        $("#qconsult").checked &&
+        (!$("#qcd").value || !$("#qct").value)
+      ) {
+        msg(
+          "Please pick a date and time for your consultation.",
+        );
+        return false;
+      }
+    }
+    return true;
+  }
+  function review() {
+    const t = tiers()[S.tier],
+      L = lines(),
+      c = $("#qconsult").checked;
+    $("#rev").innerHTML =
+      `<ul><li><span>Service</span><b>${CFG.svc[S.svc].n}</b></li><li><span>Budget range</span><b>${label(t)}</b></li>${L.map((l) => `<li><span>${l[0]}</span><b>${fmt(l[1])}</b></li>`).join("")}<li class="t"><span>Estimated total</span><span>${fmt(total())}</span></li><li><span>Name</span><b>${$("#qname").value}</b></li><li><span>Email</span><b>${$("#qemail").value}</b></li><li><span>WhatsApp / phone</span><b>${phone()}</b></li>${c ? `<li><span>Consultation</span><b>${$("#qcd").value} ${$("#qct").value} (${$("#qcl").value} min)</b></li>` : ""}</ul><p class="hint" style="margin-top:12px">Pressing book sends the quote to your email and a copy to our team.</p>`;
+  }
+  /* ---------- submit ---------- */
+  async function submit() {
+    const t = tiers()[S.tier],
+      s = CFG.svc[S.svc],
+      L = lines(),
+      tot = total(),
+      name = $("#qname").value.trim(),
+      email = $("#qemail").value.trim(),
+      c = $("#qconsult").checked;
+    const ref =
+        "BWF-" +
+        new Date()
+          .toISOString()
+          .slice(2, 10)
+          .replace(/-/g, "") +
+        "-" +
+        Math.random()
+          .toString(36)
+          .slice(2, 6)
+          .toUpperCase(),
+      enc = encodeURIComponent;
+    const m = [
+      `QUOTE REF: ${ref}`,
+      "",
+      `Client: ${name}`,
+      `Email: ${email}`,
+      `WhatsApp / phone: ${phone()}`,
+      "",
+      `Service: ${s.n}`,
+      `Budget range: ${label(t)} (${S.cur})`,
+      "",
+      "ESTIMATE",
+      ...L.map((l) => `- ${l[0]}: ${fmt(l[1])}`),
+      `TOTAL: ${fmt(tot)}`,
+      "",
+      `Preferred start: ${$("#qdate").value || "Flexible"}`,
+      `Notes: ${$("#qnotes").value || "-"}`,
+    ];
+    if (c) {
+      const pad = (n) => String(n).padStart(2, "0"),
+        f = (x) =>
+          `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,
+        st = new Date(
+          `${$("#qcd").value}T${$("#qct").value}`,
+        ),
+        en = new Date(+st + $("#qcl").value * 6e4);
+      m.push(
+        "",
+        "FREE CONSULTATION REQUEST",
+        `When: ${$("#qcd").value} at ${$("#qct").value} (${tz}), ${$("#qcl").value} minutes`,
+        `Add to Google Calendar (invites both of you): https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Free consultation: " + name)}&dates=${f(st)}/${f(en)}&ctz=${enc(tz)}&details=${enc("Project: " + s.n + " | Ref " + ref)}&add=${enc(email + "," + BWF.ownerEmail)}`,
+      );
+    }
+    m.push(
+      "",
+      "This is an estimate. Final scope and price are confirmed after a short call.",
+    );
+    const b = $("#qsub");
+    b.disabled = true;
+    b.textContent = "Sending…";
+    msg("", 0);
+    try {
+      const r = await send({
+        subject: `Project quote ${ref} – ${name}`,
+        client_name: name,
+        client_email: email,
+        message: m.join("\n"),
+      });
+      const cal =
+        BWF.gcalBooking &&
+        !BWF.gcalBooking.includes("your-appointment")
+          ? BWF.gcalBooking
+          : "consultation.html";
+      root.querySelector(".box").innerHTML =
+        `<div class="qdone"><h3>${r === "ok" ? "Your project is booked ✓" : "Almost done"}</h3><p class="lead" style="margin-inline:auto">${r === "ok" ? `Your quote (${ref}) is on its way to ${email}, and our team has a copy. We will contact you on WhatsApp shortly.` : "Your email app opened with the quote. Press send to complete your booking."}</p><p><b style="font-size:1.6rem;font-family:Sora">${fmt(tot)}</b><br><small>Estimated total</small></p>${c ? `<a class="btn p" href="${cal}" target="_blank" rel="noopener">Confirm my consultation time</a>` : `<a class="btn p" href="${cal}" target="_blank" rel="noopener">Book a free consultation</a>`}</div>`;
+    } catch (e) {
+      b.disabled = false;
+      b.textContent = "Book project & email my quote";
+      msg(
+        "We could not send your quote. Check your connection and try again.",
+      );
+    }
+  }
+  /* ---------- events ---------- */
+  root.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.name === "svc") {
+      S.svc = t.value;
+      if (S.tier != null && S.tier < CFG.svc[S.svc].from)
+        S.tier = null;
+      renderTiers();
+      if (S.tier != null) applyTier();
+    } else if (t.name === "tier") {
+      S.tier = +t.value;
+      applyTier();
+    } else if (t.closest("#extras")) {
+      t.checked ? S.ex.add(t.value) : S.ex.delete(t.value);
+    } else if (t.id === "qcur") {
+      const w = S.cur === "NGN",
+        n = t.value === "NGN";
+      S.cur = t.value;
+      if (w !== n) S.tier = null;
+      renderTiers();
+      if (S.step === 3) renderScope();
+    } else if (t.id === "qconsult") {
+      $("#qcw").hidden = !t.checked;
+    }
+    est();
+  });
+  $("#qty").addEventListener("input", (e) => {
+    S.qty = clamp(parseInt(e.target.value) || 1, 1, 200);
+    est();
+  });
+  $("#qminus").onclick = () => {
+    S.qty = clamp(S.qty - 1, 1, 200);
+    $("#qty").value = S.qty;
+    est();
+  };
+  $("#qplus").onclick = () => {
+    S.qty = clamp(S.qty + 1, 1, 200);
+    $("#qty").value = S.qty;
+    est();
+  };
+  $("#qnext").onclick = () => {
+    if (valid(S.step)) {
+      if (S.step === 3 || S.step === 2) est();
+      show(S.step + 1, true);
+    }
+  };
+  $("#qback").onclick = () => {
+    msg("", 0);
+    show(S.step - 1, true);
+  };
+  $("#qsub").onclick = submit;
+  /* ---------- init ---------- */
+  root.querySelector("#qcur").innerHTML = Object.entries(
+    CFG.names,
+  )
+    .map(
+      ([k, v]) =>
+        `<option value="${k}" ${k === S.cur ? "selected" : ""}>${v}</option>`,
+    )
+    .join("");
+  const cd = new Date().toISOString().slice(0, 10);
+  ["#qdate", "#qcd"].forEach((i) => ($(i).min = cd));
+  renderSvc();
+  renderTiers();
+  ccSet(S.cc);
+  ccDraw();
+  show(1);
+  est();
+  window.__Q = { S, CFG, plan, tiers, total, P };
+})();

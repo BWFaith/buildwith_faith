@@ -20,8 +20,16 @@
       rel="stylesheet"
     />
     <link
+      rel="icon"
+      href="assets/images/favicon.png"
+    />
+    <link
       rel="stylesheet"
       href="css/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="css/quote.css"
     />
   </head>
   <body>
@@ -30,7 +38,12 @@
         <a
           class="logo"
           href="index.html"
-          ><i>B</i>Buildwith_Faith</a
+          ><img
+            src="assets/images/logo-white.png"
+            alt=""
+            width="38"
+            height="38"
+          />Buildwith_Faith</a
         ><button
           class="burger"
           aria-label="Menu"
@@ -45,11 +58,10 @@
             <li class="dd">
               <a href="services.html">Services ▾</a>
               <div>
-                <a href="services.html">All services</a
-                ><a href="web-design.html"
-                  >Website Design (UI/UX)</a
-                ><a href="mobile-app-design.html"
-                  >Mobile App Design (UI/UX)</a
+                <a href="mobile-app-design.html"
+                  >Web & Mobile App Design (UI/UX)</a
+                ><a href="web-design.html">
+                  Website Development</a
                 ><a href="mobile-app-development.html"
                   >Mobile App Development</a
                 ><a href="digital-marketing.html"
@@ -106,184 +118,265 @@
       </section>
       <section class="sec">
         <div class="wrap">
-          <div class="bk">
-            <form
-              class="box"
-              id="calc"
-            >
-              <h2>Build your quote</h2>
-              <p class="lead">
-                Rate: $25/hr, or per page. Your quote is
-                emailed to you and our team.
-              </p>
-              <div class="two">
-                <label
-                  >Service<select id="ptype">
-                    <option value="web">Website</option>
-                    <option value="app">Mobile app</option>
-                    <option value="auto">
-                      AI automation
-                    </option>
-                    <option value="mkt">
-                      Digital marketing
-                    </option>
-                    <option value="brand">Branding</option>
-                  </select></label
-                ><label
-                  >Pricing mode<select id="mode">
-                    <option value="hour">
-                      Per hour ($25/hr)
-                    </option>
-                    <option value="page">Per page</option>
-                  </select></label
-                >
-              </div>
-              <label id="pgrow"
-                >Number of pages / screens<input
-                  id="pages"
-                  type="number"
-                  min="1"
-                  max="100"
-                  value="5"
-              /></label>
-              <div>
-                <label>Extra features</label>
-                <div
-                  class="grid"
-                  style="
-                    margin-top: 8px;
-                    gap: 10px;
-                    grid-template-columns: repeat(
-                      auto-fit,
-                      minmax(220px, 1fr)
-                    );
-                  "
-                >
-                  <label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="Blog / CMS"
-                      data-h="6"
-                    />Blog / CMS<small>6 hrs</small></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="E-commerce / payments"
-                      data-h="16"
-                    />E-commerce / payments<small
-                      >16 hrs</small
-                    ></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="User accounts and login"
-                      data-h="12"
-                    />User accounts and login<small
-                      >12 hrs</small
-                    ></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="Booking system"
-                      data-h="10"
-                    />Booking system<small
-                      >10 hrs</small
-                    ></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="AI chatbot"
-                      data-h="8"
-                    />AI chatbot<small>8 hrs</small></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="Email and CRM automation"
-                      data-h="8"
-                    />Email and CRM automation<small
-                      >8 hrs</small
-                    ></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="SEO setup"
-                      data-h="5"
-                    />SEO setup<small>5 hrs</small></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="Analytics and tracking"
-                      data-h="3"
-                    />Analytics and tracking<small
-                      >3 hrs</small
-                    ></label
-                  ><label class="chk"
-                    ><input
-                      type="checkbox"
-                      name="feat"
-                      value="Copywriting"
-                      data-h="6"
-                    />Copywriting<small>6 hrs</small></label
+          <!-- Replace the whole <div class="bk"> ... </div> (the old form + estimate box) in pricing.html with this -->
+          <div
+            class="bk"
+            id="qq"
+          >
+            <div class="box">
+              <div class="qhead">
+                <div>
+                  <h2>Get your quote</h2>
+                  <p
+                    class="lead"
+                    style="margin-top: 6px"
                   >
+                    5 quick steps. Your quote is emailed to
+                    you and to our team.
+                  </p>
                 </div>
+                <label class="qcur"
+                  >Currency<select id="qcur"></select
+                ></label>
               </div>
-              <div class="two">
-                <label
-                  >Full name<input
-                    name="name"
-                    required /></label
-                ><label
-                  >Email<input
-                    name="email"
-                    type="email"
-                    required
-                /></label>
+              <div class="prog"><i id="qbar"></i></div>
+              <div
+                class="qsteps"
+                id="qs"
+              ></div>
+              <div class="qmini">
+                Estimate: <b id="qtot2">—</b>
               </div>
-              <label
-                >Preferred start date<input
-                  name="date"
-                  type="date"
-                  required /></label
-              ><label
-                >Project notes<textarea
-                  name="notes"
-                  rows="3"
-                ></textarea>
-              </label>
-              <button
-                class="btn p"
-                type="submit"
+              <form
+                id="qf"
+                novalidate
+                onsubmit="return false;"
               >
-                Book project and email my quote
-              </button>
-            </form>
+                <section data-s="1">
+                  <h3>What do you need?</h3>
+                  <div
+                    class="opts"
+                    id="svc"
+                  ></div>
+                </section>
+                <section
+                  data-s="2"
+                  hidden
+                >
+                  <h3>What is your budget range?</h3>
+                  <p class="hint">
+                    Pick the range that feels comfortable.
+                    You can fine-tune the scope next.
+                  </p>
+                  <div
+                    class="opts"
+                    id="tiers"
+                  ></div>
+                </section>
+                <section
+                  data-s="3"
+                  hidden
+                >
+                  <h3>Scope &amp; extra features</h3>
+                  <div class="stp">
+                    <span
+                      >Number of
+                      <b id="unit">pages</b></span
+                    >
+                    <div>
+                      <button
+                        type="button"
+                        id="qminus"
+                        aria-label="Fewer"
+                      >
+                        −</button
+                      ><input
+                        id="qty"
+                        type="number"
+                        min="1"
+                        max="200"
+                        value="1"
+                        aria-label="Quantity"
+                      /><button
+                        type="button"
+                        id="qplus"
+                        aria-label="More"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  <p
+                    class="hint"
+                    id="hint"
+                  ></p>
+                  <h4 style="margin: 22px 0 10px">
+                    Extra features
+                  </h4>
+                  <div
+                    class="exg"
+                    id="extras"
+                  ></div>
+                </section>
+                <section
+                  data-s="4"
+                  hidden
+                >
+                  <h3>Your details</h3>
+                  <div class="two">
+                    <label
+                      >Full name<input
+                        id="qname"
+                        autocomplete="name" /></label
+                    ><label
+                      >Email<input
+                        id="qemail"
+                        type="email"
+                        autocomplete="email"
+                    /></label>
+                  </div>
+                  <span class="lbl"
+                    >WhatsApp / phone number</span
+                  >
+                  <div class="phrow">
+                    <div class="cc">
+                      <button
+                        type="button"
+                        id="ccb"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        <span id="ccf"></span>
+                        <b id="ccd"></b> ▾
+                      </button>
+                      <div
+                        class="ccp"
+                        id="ccp"
+                        hidden
+                      >
+                        <input
+                          id="ccs"
+                          placeholder="Search country or code"
+                          autocomplete="off"
+                          aria-label="Search country"
+                        />
+                        <ul
+                          id="ccl"
+                          role="listbox"
+                        ></ul>
+                      </div>
+                    </div>
+                    <input
+                      id="qphone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel-national"
+                      placeholder="801 234 5678"
+                      aria-label="Phone number"
+                    />
+                  </div>
+
+                  <div class="dates">
+                    <label
+                      >Preferred start date<input
+                        id="qdate"
+                        type="date" /></label
+                    ><label
+                      >Preferred end date<input
+                        id="qend"
+                        type="date"
+                    /></label>
+                  </div>
+                  <label class="full"
+                    >Project notes<textarea
+                      id="qnotes"
+                      rows="5"
+                      placeholder="Tell us about your project: goals, pages or features you need, websites you like, deadlines..."
+                    ></textarea>
+                  </label>
+
+                  <label
+                    class="chk"
+                    style="margin-top: 14px"
+                    ><input
+                      type="checkbox"
+                      id="qconsult"
+                    />Also book a free 30–60 minute
+                    consultation</label
+                  >
+                  <div
+                    id="qcw"
+                    class="trio"
+                    hidden
+                  >
+                    <label
+                      >Date<input
+                        id="qcd"
+                        type="date" /></label
+                    ><label
+                      >Time<input
+                        id="qct"
+                        type="time" /></label
+                    ><label
+                      >Length<select id="qcl">
+                        <option value="30">30 min</option>
+                        <option value="45">45 min</option>
+                        <option value="60">60 min</option>
+                      </select></label
+                    >
+                  </div>
+                </section>
+                <section
+                  data-s="5"
+                  hidden
+                >
+                  <h3>Review &amp; book</h3>
+                  <div id="rev"></div>
+                </section>
+                <div class="qnav">
+                  <button
+                    type="button"
+                    class="btn"
+                    id="qback"
+                    hidden
+                  >
+                    Back</button
+                  ><button
+                    type="button"
+                    class="btn p"
+                    id="qnext"
+                  >
+                    Continue</button
+                  ><button
+                    type="button"
+                    class="btn p"
+                    id="qsub"
+                    hidden
+                  >
+                    Book project &amp; email my quote
+                  </button>
+                </div>
+                <div
+                  class="msg"
+                  id="qmsg"
+                  role="status"
+                ></div>
+              </form>
+            </div>
             <aside class="quotebox">
               <h3>Your estimate</h3>
               <div
                 class="tot"
                 id="qtot"
               >
-                $0
+                —
               </div>
+              <small id="qbud"></small>
               <ul id="qlist"></ul>
               <p
-                style="
-                  font-size: 0.85rem;
-                  margin-top: 14px;
-                  color: #b9b1d9;
-                "
-              >
-                Final price is confirmed after a short
-                scoping call.
-              </p>
+                class="qn"
+                id="qnote"
+              ></p>
             </aside>
           </div>
         </div>
@@ -336,7 +429,12 @@
             <a
               class="logo"
               href="index.html"
-              ><i>B</i>Buildwith_Faith</a
+              ><img
+                src="assets/images/logo-white.png"
+                alt=""
+                width="38"
+                height="38"
+              />Buildwith_Faith</a
             >
             <p style="margin-top: 14px; max-width: 34ch">
               Technology, strategy and results. Websites,
@@ -346,10 +444,10 @@
           </div>
           <div>
             <h4>Services</h4>
-            <a href="web-design.html"
-              >Website Design (UI/UX)</a
+            <a href="web-design.html">
+              Website Development</a
             ><a href="mobile-app-design.html"
-              >Mobile App Design (UI/UX)</a
+              >Web & Mobile App Design (UI/UX)</a
             ><a href="mobile-app-development.html"
               >Mobile App Development</a
             ><a href="digital-marketing.html"
@@ -378,8 +476,8 @@
             <a href="consultation.html"
               >Book a free consultation</a
             ><a href="pricing.html">Get an instant quote</a
-            ><a href="mailto:you@example.com"
-              >you@example.com</a
+            ><a href="mailto:buildwithfaith8@gmail.com"
+              >buildwithfaith8@gmail.com</a
             >
           </div>
         </div>
@@ -390,5 +488,6 @@
     </footer>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/quote.js"></script>
   </body>
 </html>
