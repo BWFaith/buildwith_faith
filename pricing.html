@@ -275,7 +275,6 @@
                       aria-label="Phone number"
                     />
                   </div>
-
                   <div class="dates">
                     <label
                       >Preferred start date<input
@@ -294,7 +293,6 @@
                       placeholder="Tell us about your project: goals, pages or features you need, websites you like, deadlines..."
                     ></textarea>
                   </label>
-
                   <label
                     class="chk"
                     style="margin-top: 14px"
@@ -306,24 +304,30 @@
                   >
                   <div
                     id="qcw"
-                    class="trio"
                     hidden
                   >
-                    <label
-                      >Date<input
-                        id="qcd"
-                        type="date" /></label
-                    ><label
-                      >Time<input
-                        id="qct"
-                        type="time" /></label
-                    ><label
-                      >Length<select id="qcl">
-                        <option value="30">30 min</option>
-                        <option value="45">45 min</option>
-                        <option value="60">60 min</option>
-                      </select></label
-                    >
+                    <div class="trio">
+                      <label
+                        >Date<input
+                          id="qcd"
+                          type="date" /></label
+                      ><label
+                        >Time<input
+                          id="qct"
+                          type="time" /></label
+                      ><label
+                        >Length<select id="qcl">
+                          <option value="30">30 min</option>
+                          <option value="45">45 min</option>
+                          <option value="60">60 min</option>
+                        </select></label
+                      >
+                    </div>
+                    <label class="full"
+                      >Your time zone<select
+                        id="qctz"
+                      ></select
+                    ></label>
                   </div>
                 </section>
                 <section

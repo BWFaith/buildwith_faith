@@ -6,11 +6,12 @@ window.BWF = {
   upwork:
     "https://www.upwork.com/freelancers/~01769d31399d2f5bc6",
   gcalBooking:
-    "https://calendar.app.google/your-appointment-link", // Google Calendar appointment schedule link
+    "https://calendar.app.google/M83VyQZRActfDgnJ9", // Google Calendar appointment schedule link
   emailjs: {
-    service: "YOUR_SERVICE_ID",
-    template: "YOUR_TEMPLATE_ID",
-    key: "YOUR_PUBLIC_KEY",
+    service: "service_18er0lt",
+    template: "template_ydgra32",
+    key: "vteUkNsrYQfyukipJ",
   }, // see README
   hourly: 25,
+  ownerTz: "Africa/Lagos",
 };

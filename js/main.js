@@ -354,6 +354,7 @@ if (
     dvEl.style.setProperty("--rx", 3 - y * 8 + "deg");
   });
 }
+
 /* Buildwith_Faith multi-step quote form. Edit the PRICING block only. */
 (() => {
   const root = document.getElementById("qq");
@@ -808,6 +809,17 @@ if (
         return false;
       }
       if (
+        $("#qdate").value &&
+        $("#qend").value &&
+        $("#qend").value < $("#qdate").value
+      ) {
+        msg(
+          "Your preferred end date must be on or after the start date.",
+        );
+        $("#qend").focus();
+        return false;
+      }
+      if (
         $("#qconsult").checked &&
         (!$("#qcd").value || !$("#qct").value)
       ) {
@@ -824,7 +836,90 @@ if (
       L = lines(),
       c = $("#qconsult").checked;
     $("#rev").innerHTML =
-      `<ul><li><span>Service</span><b>${CFG.svc[S.svc].n}</b></li><li><span>Budget range</span><b>${label(t)}</b></li>${L.map((l) => `<li><span>${l[0]}</span><b>${fmt(l[1])}</b></li>`).join("")}<li class="t"><span>Estimated total</span><span>${fmt(total())}</span></li><li><span>Name</span><b>${$("#qname").value}</b></li><li><span>Email</span><b>${$("#qemail").value}</b></li><li><span>WhatsApp / phone</span><b>${phone()}</b></li>${c ? `<li><span>Consultation</span><b>${$("#qcd").value} ${$("#qct").value} (${$("#qcl").value} min)</b></li>` : ""}</ul><p class="hint" style="margin-top:12px">Pressing book sends the quote to your email and a copy to our team.</p>`;
+      `<ul><li><span>Service</span><b>${CFG.svc[S.svc].n}</b></li><li><span>Budget range</span><b>${label(t)}</b></li>${L.map((l) => `<li><span>${l[0]}</span><b>${fmt(l[1])}</b></li>`).join("")}<li class="t"><span>Estimated total</span><span>${fmt(total())}</span></li><li><span>Name</span><b>${$("#qname").value}</b></li><li><span>Email</span><b>${$("#qemail").value}</b></li><li><span>WhatsApp / phone</span><b>${phone()}</b></li>${$("#qdate").value || $("#qend").value ? `<li><span>Preferred dates</span><b>${$("#qdate").value || "Flexible"} → ${$("#qend").value || "Flexible"}</b></li>` : ""}${c ? `<li><span>Consultation</span><b>${$("#qcd").value} ${$("#qct").value}, ${$("#qcl").value} min (${$("#qctz").value})</b></li>` : ""}</ul><p class="hint" style="margin-top:12px">Pressing book sends the quote to your email and a copy to our team.</p>`;
+  }
+  /* ---------- time zones ---------- */
+  const tzOff = (z) => {
+    try {
+      return new Intl.DateTimeFormat("en", {
+        timeZone: z,
+        timeZoneName: "shortOffset",
+      })
+        .formatToParts(new Date())
+        .find((p) => p.type === "timeZoneName")
+        .value.replace("GMT", "UTC");
+    } catch {
+      return "";
+    }
+  };
+  const tzLab = (z) =>
+    `${z.replace(/_/g, " ").replace("/", " – ")} (${tzOff(z) || "UTC"})`;
+  const inst = (d, t, z) => {
+    const g = new Date(`${d}T${t}:00Z`),
+      p = Object.fromEntries(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: z,
+          hourCycle: "h23",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+          .formatToParts(g)
+          .map((x) => [x.type, x.value]),
+      );
+    return new Date(
+      +g -
+        (Date.UTC(
+          p.year,
+          p.month - 1,
+          p.day,
+          p.hour,
+          p.minute,
+          p.second,
+        ) -
+          +g),
+    );
+  };
+  function fillTz() {
+    const pop = [
+      "Africa/Lagos",
+      "Africa/Accra",
+      "Africa/Nairobi",
+      "Africa/Johannesburg",
+      "Africa/Cairo",
+      "UTC",
+      "Europe/London",
+      "Europe/Paris",
+      "Europe/Berlin",
+      "Europe/Istanbul",
+      "Asia/Dubai",
+      "Asia/Kolkata",
+      "Asia/Singapore",
+      "Asia/Hong_Kong",
+      "Asia/Tokyo",
+      "Australia/Perth",
+      "Australia/Sydney",
+      "Pacific/Auckland",
+      "America/Sao_Paulo",
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Los_Angeles",
+      "America/Toronto",
+      "America/Vancouver",
+    ];
+    const all = (
+        Intl.supportedValuesOf
+          ? Intl.supportedValuesOf("timeZone")
+          : []
+      ).filter((z) => !pop.includes(z)),
+      o = (z) =>
+        `<option value="${z}">${tzLab(z)}</option>`;
+    $("#qctz").innerHTML =
+      `<option value="${tz || "UTC"}">Your time zone: ${tzLab(tz || "UTC")}</option><optgroup label="Popular">${pop.map(o).join("")}</optgroup>${all.length ? `<optgroup label="All time zones">${all.map(o).join("")}</optgroup>` : ""}`;
   }
   /* ---------- submit ---------- */
   async function submit() {
@@ -862,21 +957,24 @@ if (
       `TOTAL: ${fmt(tot)}`,
       "",
       `Preferred start: ${$("#qdate").value || "Flexible"}`,
-      `Notes: ${$("#qnotes").value || "-"}`,
+      `Preferred end: ${$("#qend").value || "Flexible"}`,
+      "",
+      "PROJECT NOTES",
+      $("#qnotes").value.trim() || "-",
     ];
     if (c) {
-      const pad = (n) => String(n).padStart(2, "0"),
+      const z = $("#qctz").value,
+        st = inst($("#qcd").value, $("#qct").value, z),
+        en = new Date(+st + $("#qcl").value * 6e4),
         f = (x) =>
-          `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,
-        st = new Date(
-          `${$("#qcd").value}T${$("#qct").value}`,
-        ),
-        en = new Date(+st + $("#qcl").value * 6e4);
+          x.toISOString().replace(/[-:]|\.\d{3}/g, ""),
+        mine = BWF.ownerTz || "Africa/Lagos";
       m.push(
         "",
         "FREE CONSULTATION REQUEST",
-        `When: ${$("#qcd").value} at ${$("#qct").value} (${tz}), ${$("#qcl").value} minutes`,
-        `Add to Google Calendar (invites both of you): https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Free consultation: " + name)}&dates=${f(st)}/${f(en)}&ctz=${enc(tz)}&details=${enc("Project: " + s.n + " | Ref " + ref)}&add=${enc(email + "," + BWF.ownerEmail)}`,
+        `Client time: ${$("#qcd").value} at ${$("#qct").value} (${tzLab(z)}), ${$("#qcl").value} minutes`,
+        `Your time (${mine}): ${st.toLocaleString("en-GB", { timeZone: mine, dateStyle: "full", timeStyle: "short" })}`,
+        `Add to Google Calendar (invites both of you): https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Free consultation: " + name)}&dates=${f(st)}/${f(en)}&details=${enc("Project: " + s.n + " | Ref " + ref)}&add=${enc(email + "," + BWF.ownerEmail)}`,
       );
     }
     m.push(
@@ -970,7 +1068,13 @@ if (
     )
     .join("");
   const cd = new Date().toISOString().slice(0, 10);
-  ["#qdate", "#qcd"].forEach((i) => ($(i).min = cd));
+  ["#qdate", "#qend", "#qcd"].forEach(
+    (i) => ($(i).min = cd),
+  );
+  fillTz();
+  $("#qdate").addEventListener("change", (e) => {
+    $("#qend").min = e.target.value || cd;
+  });
   renderSvc();
   renderTiers();
   ccSet(S.cc);

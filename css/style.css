@@ -1726,6 +1726,7 @@ textarea:focus {
     height: 380px;
   } /* shorter on phones so it doesn't take over the screen */
 }
+
 /* ===== Multi-step quote ===== */
 .qhead {
   display: flex;
@@ -2027,6 +2028,8 @@ textarea:focus {
 .qdone .btn {
   margin-top: 14px;
 }
+
+/* ===== fixes ===== */
 [hidden] {
   display: none !important;
 }
@@ -2055,11 +2058,4 @@ label.full {
 }
 #qcw .trio {
   margin-top: 12px;
-}
-.fab .fi {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  flex: none;
-  display: block;
 }
