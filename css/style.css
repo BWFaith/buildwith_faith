@@ -2059,3 +2059,14 @@ label.full {
 #qcw .trio {
   margin-top: 12px;
 }
+/* Sticky side column */
+.sticky-side {
+  position: sticky;
+  top: 110px;
+  align-self: start;
+}
+@media (max-width: 860px) {
+  .sticky-side {
+    position: static;
+  }
+}

@@ -30,6 +30,10 @@
       rel="stylesheet"
       href="css/style.css"
     />
+    <link
+      rel="stylesheet"
+      href="css/quote.css"
+    />
   </head>
   <body>
     <header>
@@ -1032,13 +1036,14 @@
           </div>
         </div>
       </section>
+
       <section class="sec">
         <div class="wrap">
           <div
             class="split"
             style="align-items: start"
           >
-            <div class="rv">
+            <div class="rv sticky-side">
               <span class="tag">Quick answers</span>
               <h2>Questions before you start?</h2>
               <details>
@@ -1077,49 +1082,134 @@
                 >
               </p>
             </div>
+
+            <!-- In consultation.html, replace the old <form class="box" data-mail="New free consultation booking"> ... </form> with this.
+     Leave the <aside class="quotebox"> next to it as it is. -->
             <form
-              class="box rv"
-              data-mail="New free consultation request (home page)"
+              class="box"
+              id="cf"
+              novalidate
+              onsubmit="return false;"
             >
-              <h3>Book a free call</h3>
-              <p style="color: var(--mut)">
-                Tell us about your project and we'll reply
-                within one business day.
+              <h2>Book your free consultation</h2>
+              <p class="lead">
+                30–60 minutes, no obligation. Choose a time
+                and we will confirm by Google Calendar
+                invitation.
               </p>
-              <div class="two">
+              <div
+                class="two"
+                style="margin-top: 18px"
+              >
                 <label
-                  >Name<input
-                    name="name"
-                    required /></label
+                  >Full name<input
+                    id="cname"
+                    autocomplete="name" /></label
                 ><label
                   >Email<input
-                    name="email"
+                    id="cemail"
                     type="email"
-                    required
+                    autocomplete="email"
                 /></label>
               </div>
-              <label
-                >Project type<select name="project">
+              <span class="lbl"
+                >WhatsApp / phone number</span
+              >
+              <div class="phrow">
+                <div class="cc">
+                  <button
+                    type="button"
+                    id="ccb"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    <span id="ccf"></span>
+                    <b id="ccd"></b> ▾
+                  </button>
+                  <div
+                    class="ccp"
+                    id="ccp"
+                    hidden
+                  >
+                    <input
+                      id="ccs"
+                      placeholder="Search country or code"
+                      autocomplete="off"
+                      aria-label="Search country"
+                    />
+                    <ul
+                      id="ccl"
+                      role="listbox"
+                    ></ul>
+                  </div>
+                </div>
+                <input
+                  id="cphone"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel-national"
+                  placeholder="801 234 5678"
+                  aria-label="Phone number"
+                />
+              </div>
+              <label class="full"
+                >What would you like to discuss?<select
+                  id="ctopic"
+                >
                   <option>Website</option>
                   <option>Mobile app</option>
                   <option>AI automation</option>
-                  <option>Marketing</option>
+                  <option>Digital marketing</option>
                   <option>Branding</option>
+                  <option>Something else</option>
                 </select></label
               >
-              <label
-                >Tell us more<textarea
-                  name="notes"
-                  rows="3"
+              <div class="trio">
+                <label
+                  >Preferred date<input
+                    id="cdate"
+                    type="date" /></label
+                ><label
+                  >Preferred time<input
+                    id="ctime"
+                    type="time" /></label
+                ><label
+                  >Length<select id="clen">
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">60 min</option>
+                  </select></label
+                >
+              </div>
+              <label class="full"
+                >Your time zone<select id="ctz"></select
+              ></label>
+              <label class="full"
+                >Tell us about your project<textarea
+                  id="cnotes"
+                  rows="5"
+                  placeholder="Goals, features you need, websites you like, deadlines..."
                 ></textarea>
               </label>
-              <button class="btn p">
-                Request free consultation
-              </button>
+              <div class="qnav">
+                <button
+                  type="button"
+                  class="btn p"
+                  id="csub"
+                >
+                  Request free consultation
+                </button>
+              </div>
+              <div
+                class="msg"
+                id="cmsg"
+                role="status"
+              ></div>
             </form>
           </div>
         </div>
       </section>
+
       <section class="sec">
         <div class="wrap">
           <div class="cta rv">
@@ -1209,5 +1299,7 @@
     </footer>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/emails.js"></script>
+    <script src="js/consult.js"></script>
   </body>
 </html>
