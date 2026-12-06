@@ -1180,7 +1180,8 @@ window.BWFMail = (() => {
     D.start || D.end
       ? `${D.start || "Flexible"} to ${D.end || "Flexible"}`
       : "";
-  const foot = `<tr><td style="${F}background:${K.d};padding:26px 32px;color:#cdb4d3;font-size:13px;line-height:1.7"><b style="color:#ffffff;font-size:15px">Questions?</b><br>Reply to this email or chat with us on WhatsApp.<br><br>${btn("https://wa.me/" + BWF.whatsapp, "Chat on WhatsApp", { bg: K.g, fg: K.d })}<br><br>Buildwith_Faith · Websites, apps, AI automation &amp; digital marketing<br>${E(BWF.ownerEmail)} · ${E(BWF.phone)}</td></tr>`;
+  const foot = () =>
+    `<tr><td style="${F}background:${K.d};padding:26px 32px;color:#cdb4d3;font-size:13px;line-height:1.7"><b style="color:#ffffff;font-size:15px">Questions?</b><br>Reply to this email or chat with us on WhatsApp.<br><br>${btn("https://wa.me/" + (BWF.whatsapp || ""), "Chat on WhatsApp", { bg: K.g, fg: K.d })}<br><br>Buildwith_Faith · Websites, apps, AI automation &amp; digital marketing<br>${E(BWF.ownerEmail)} · ${E(BWF.phone)}</td></tr>`;
   const client = (D) => {
     const first = E((D.name || "").split(" ")[0]);
     const cons = D.consult
@@ -1219,7 +1220,7 @@ window.BWFMail = (() => {
           lab("WHAT HAPPENS NEXT") +
             `<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${step(1, "We review your request within one business day.")}${step(2, "We contact you on WhatsApp or email to confirm scope.")}${step(3, "You approve the final quote and we start building.")}</table>`,
         ) +
-        foot,
+        foot(),
     );
   };
   const owner = (D) => {
@@ -1308,5 +1309,416 @@ window.BWFMail = (() => {
     }
     return "ok";
   }
-  return { client, owner, sendQuote };
+
+  /* ---------- consultation emails ---------- */
+  const stp = (n, t) =>
+    `<tr><td width="38" valign="top" style="padding:6px 0"><div style="${F}width:28px;height:28px;line-height:28px;text-align:center;border-radius:14px;background:${K.p};color:#fff;font-weight:bold;font-size:14px">${n}</div></td><td style="${F}padding:6px 0 6px 6px;font-size:14px;color:${K.x}">${t}</td></tr>`;
+  const consultClient = (D) => {
+    const c = D.consult,
+      first = E((D.name || "").split(" ")[0]);
+    return shell(
+      `Consultation request ${D.ref}: ${c.client}`,
+      head("CONSULTATION REQUEST") +
+        sec(
+          `<div style="font-size:24px;font-weight:bold;color:${K.d};margin-bottom:8px">Thank you, ${first}.</div>We have received your request for a free consultation. We will confirm your slot shortly.<table width="100%" role="presentation" style="margin-top:16px;${F}font-size:13px;color:${K.m}"><tr><td>Reference<br><b style="color:${K.x};font-size:15px">${E(D.ref)}</b></td><td align="right">Date<br><b style="color:${K.x};font-size:15px">${E(D.date)}</b></td></tr></table>`,
+        ) +
+        sec(
+          box(
+            `${lab("REQUESTED TIME")}<div style="font-size:18px;font-weight:bold;color:${K.d}">${E(c.client)}</div><div style="color:${K.m}">${E(c.tz)} · ${E(c.len)} minutes</div><div style="margin-top:14px"><span style="display:inline-block;padding:6px 14px;border-radius:999px;background:#ffffff;border:1px solid ${K.g};font-size:12px;font-weight:bold;letter-spacing:1px;color:${K.p}">AWAITING CONFIRMATION</span></div>`,
+          ),
+        ) +
+        sec(
+          lab("YOUR REQUEST") +
+            kv([
+              ["Topic", D.topic],
+              ["Requested time", c.client],
+              ["Time zone", c.tz],
+              ["Length", c.len + " minutes"],
+              ["WhatsApp / phone", D.phone],
+              ["Email", D.email],
+            ]) +
+            notes(D.notes),
+        ) +
+        sec(
+          lab("WHAT HAPPENS NEXT") +
+            `<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${stp(1, "We review your request, usually within one business day.")}${stp(2, "Once confirmed, you receive a Google Calendar invitation with the date and time.")}${stp(3, "We meet and talk through your project, goals and budget.")}</table>`,
+        ) +
+        foot(),
+    );
+  };
+  const consultOwner = (D) => {
+    const c = D.consult,
+      wa = String(D.phone).replace(/\D/g, "");
+    return shell(
+      `New consultation request from ${D.name}`,
+      head("NEW CONSULTATION", K.d) +
+        sec(
+          `<div style="font-size:12px;letter-spacing:2px;font-weight:bold;color:${K.p}">FREE CONSULTATION REQUEST</div><div style="font-size:24px;font-weight:bold;color:${K.d};margin:6px 0">${E(D.name)}</div><div style="${F}font-size:13px;color:${K.m}">${E(D.topic)} · Ref ${E(D.ref)} · ${E(D.date)}</div>`,
+        ) +
+        sec(
+          box(
+            `${lab("REQUESTED TIME")}<div style="font-size:18px;font-weight:bold;color:${K.d}">${E(c.client)}</div><div style="color:${K.m}">Client time: ${E(c.tz)} · ${E(c.len)} min</div><div style="margin:6px 0 16px"><b>Your time:</b> ${E(c.mine)} (${E(c.mineTz)})</div>${btn(c.gl, "Confirm &amp; add to Google Calendar")}<div style="font-size:12px;color:${K.m};margin-top:12px;line-height:1.5">Google Calendar opens with the client already invited. Check the time, then press <b>Save</b> and choose <b>Send</b> so the client receives the confirmation invitation.</div>`,
+          ),
+        ) +
+        sec(
+          lab("CONTACT THE CLIENT") +
+            kv([
+              ["Email", D.email],
+              ["WhatsApp / phone", D.phone],
+            ]) +
+            `<div style="margin-top:14px">${btn("mailto:" + D.email + "?subject=" + encodeURIComponent("Your free consultation " + D.ref), "Reply by email")}&nbsp; ${btn("https://wa.me/" + wa, "WhatsApp client", { bg: "#1faa59" })}</div>`,
+        ) +
+        sec(
+          lab("REQUEST DETAILS") +
+            kv([
+              ["Topic", D.topic],
+              ["Length", c.len + " minutes"],
+            ]) +
+            notes(D.notes),
+        ) +
+        `<tr><td style="${F}background:${K.d};padding:18px 32px;color:#cdb4d3;font-size:12px">Sent automatically from your website consultation form.</td></tr>`,
+    );
+  };
+  async function sendConsult(D, plain) {
+    const C = BWF.emailjs;
+    if (C.key.startsWith("YOUR_")) {
+      location.href = `mailto:${BWF.ownerEmail}?subject=${encodeURIComponent("Consultation request " + D.ref + " – " + D.name)}&body=${encodeURIComponent(plain)}`;
+      return "mailto";
+    }
+    await post(
+      D.email,
+      `We received your consultation request (${D.ref})`,
+      consultClient(D),
+      BWF.ownerEmail,
+    );
+    const o = () =>
+      post(
+        BWF.ownerEmail,
+        `New consultation request: ${D.name} · ${D.consult.client} (${D.ref})`,
+        consultOwner(D),
+        D.email,
+      );
+    try {
+      await o();
+    } catch {
+      try {
+        await o();
+      } catch (e) {
+        console.warn("Owner copy failed", e);
+      }
+    }
+    return "ok";
+  }
+  return {
+    client,
+    owner,
+    sendQuote,
+    consultClient,
+    consultOwner,
+    sendConsult,
+  };
+})();
+
+/* Buildwith_Faith consultation form. Load after config.js, main.js and emails.js */
+(() => {
+  const root = document.getElementById("cf");
+  if (!root) return;
+  const $ = (s) => root.querySelector(s),
+    enc = encodeURIComponent;
+  const tz =
+    Intl.DateTimeFormat().resolvedOptions().timeZone ||
+    "UTC";
+  /* ---- time zones ---- */
+  const tzOff = (z) => {
+    try {
+      return new Intl.DateTimeFormat("en", {
+        timeZone: z,
+        timeZoneName: "shortOffset",
+      })
+        .formatToParts(new Date())
+        .find((p) => p.type === "timeZoneName")
+        .value.replace("GMT", "UTC");
+    } catch {
+      return "";
+    }
+  };
+  const tzLab = (z) =>
+    `${z.replace(/_/g, " ").replace("/", " – ")} (${tzOff(z) || "UTC"})`;
+  const inst = (d, t, z) => {
+    const g = new Date(`${d}T${t}:00Z`),
+      p = Object.fromEntries(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: z,
+          hourCycle: "h23",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+          .formatToParts(g)
+          .map((x) => [x.type, x.value]),
+      );
+    return new Date(
+      +g -
+        (Date.UTC(
+          p.year,
+          p.month - 1,
+          p.day,
+          p.hour,
+          p.minute,
+          p.second,
+        ) -
+          +g),
+    );
+  };
+  const pop = [
+    "Africa/Lagos",
+    "Africa/Accra",
+    "Africa/Nairobi",
+    "Africa/Johannesburg",
+    "Africa/Cairo",
+    "UTC",
+    "Europe/London",
+    "Europe/Paris",
+    "Europe/Berlin",
+    "Europe/Istanbul",
+    "Asia/Dubai",
+    "Asia/Kolkata",
+    "Asia/Singapore",
+    "Asia/Hong_Kong",
+    "Asia/Tokyo",
+    "Australia/Perth",
+    "Australia/Sydney",
+    "Pacific/Auckland",
+    "America/Sao_Paulo",
+    "America/New_York",
+    "America/Chicago",
+    "America/Denver",
+    "America/Los_Angeles",
+    "America/Toronto",
+    "America/Vancouver",
+  ];
+  const all = (
+      Intl.supportedValuesOf
+        ? Intl.supportedValuesOf("timeZone")
+        : []
+    ).filter((z) => !pop.includes(z)),
+    o = (z) => `<option value="${z}">${tzLab(z)}</option>`;
+  $("#ctz").innerHTML =
+    `<option value="${tz}">Your time zone: ${tzLab(tz)}</option><optgroup label="Popular">${pop.map(o).join("")}</optgroup>${all.length ? `<optgroup label="All time zones">${all.map(o).join("")}</optgroup>` : ""}`;
+  /* ---- country picker ---- */
+  const CC =
+    "AF93 AL355 DZ213 AS1684 AD376 AO244 AI1264 AG1268 AR54 AM374 AW297 AU61 AT43 AZ994 BS1242 BH973 BD880 BB1246 BY375 BE32 BZ501 BJ229 BM1441 BT975 BO591 BA387 BW267 BR55 IO246 VG1284 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 KY1345 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CK682 CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1767 DO1809 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FK500 FO298 FJ679 FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GI350 GR30 GL299 GD1473 GP590 GU1671 GT502 GG44 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IM44 IL972 IT39 JM1876 JP81 JE44 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 MX52 FM691 MD373 MC377 MN976 ME382 MS1664 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 NU683 KP850 MK389 MP1670 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1787 QA974 RE262 RO40 RU7 RW250 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TK690 TO676 TT1868 TN216 TR90 TM993 TC1649 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA39 VE58 VN84 VI1340 WF681 EH212 YE967 ZM260 ZW263"
+      .split(" ")
+      .map((x) => ({ c: x.slice(0, 2), d: x.slice(2) }));
+  let dn;
+  try {
+    dn = new Intl.DisplayNames(["en"], { type: "region" });
+  } catch {}
+  CC.forEach((o) => {
+    o.n = (dn && dn.of(o.c)) || o.c;
+    o.f = String.fromCodePoint(
+      ...[...o.c].map((ch) => 127397 + ch.charCodeAt(0)),
+    );
+  });
+  CC.sort((a, b) => a.n.localeCompare(b.n));
+  const lang = (navigator.language || "").split("-")[1];
+  let cc =
+    tz === "Africa/Lagos"
+      ? "NG"
+      : CC.some((o) => o.c === (lang || "").toUpperCase())
+        ? lang.toUpperCase()
+        : "NG";
+  const cur = () => CC.find((o) => o.c === cc);
+  function ccDraw(q = "") {
+    q = q.trim().toLowerCase().replace("+", "");
+    const r = CC.filter(
+      (o) =>
+        !q ||
+        o.n.toLowerCase().includes(q) ||
+        o.d.startsWith(q) ||
+        o.c.toLowerCase() === q,
+    ).sort(
+      (a, b) =>
+        b.n.toLowerCase().startsWith(q) -
+        a.n.toLowerCase().startsWith(q),
+    );
+    $("#ccl").innerHTML =
+      r
+        .map(
+          (o) =>
+            `<li role="option" data-c="${o.c}">${o.f} ${o.n} <b>+${o.d}</b></li>`,
+        )
+        .join("") || '<li class="none">No match</li>';
+  }
+  function ccSet(c) {
+    cc = c;
+    $("#ccf").textContent = cur().f;
+    $("#ccd").textContent = "+" + cur().d;
+  }
+  function ccToggle(open) {
+    $("#ccp").hidden = !open;
+    $("#ccb").setAttribute("aria-expanded", open);
+    if (open) {
+      $("#ccs").value = "";
+      ccDraw();
+      $("#ccs").focus();
+    }
+  }
+  $("#ccb").onclick = () => ccToggle($("#ccp").hidden);
+  $("#ccs").oninput = (e) => ccDraw(e.target.value);
+  $("#ccs").onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const f = $("#ccl li[data-c]");
+      if (f) {
+        ccSet(f.dataset.c);
+        ccToggle(false);
+      }
+    }
+    if (e.key === "Escape") ccToggle(false);
+  };
+  $("#ccl").onclick = (e) => {
+    const li = e.target.closest("li[data-c]");
+    if (li) {
+      ccSet(li.dataset.c);
+      ccToggle(false);
+      $("#cphone").focus();
+    }
+  };
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".cc")) $("#ccp").hidden = true;
+  });
+  ccSet(cc);
+  ccDraw();
+  $("#cdate").min = new Date().toISOString().slice(0, 10);
+  /* ---- submit ---- */
+  const msg = (t) => {
+    const m = $("#cmsg");
+    m.textContent = t;
+    m.className = "msg err";
+    m.style.display = t ? "block" : "none";
+  };
+  const phone = () =>
+    "+" +
+    cur().d +
+    " " +
+    $("#cphone")
+      .value.replace(/\D/g, "")
+      .replace(/^0+/, "");
+  $("#csub").onclick = async () => {
+    msg("");
+    const name = $("#cname").value.trim(),
+      email = $("#cemail").value.trim(),
+      ph = $("#cphone").value.replace(/\D/g, ""),
+      d = $("#cdate").value,
+      t = $("#ctime").value,
+      z = $("#ctz").value;
+    if (name.length < 2)
+      return msg("Please enter your full name.");
+    if (!/^\S+@\S+\.\S+$/.test(email))
+      return msg("Please enter a valid email address.");
+    if (ph.length < 6 || ph.length > 14)
+      return msg(
+        "Please enter a valid WhatsApp or phone number (without the country code).",
+      );
+    if (!d || !t)
+      return msg(
+        "Please choose a preferred date and time.",
+      );
+    const st = inst(d, t, z);
+    if (st < new Date())
+      return msg(
+        "Please choose a date and time in the future.",
+      );
+    const len = $("#clen").value,
+      en = new Date(+st + len * 6e4),
+      mine = BWF.ownerTz || "Africa/Lagos",
+      topic = $("#ctopic").value,
+      notes = $("#cnotes").value.trim();
+    const ref =
+      "CON-" +
+      new Date()
+        .toISOString()
+        .slice(2, 10)
+        .replace(/-/g, "") +
+      "-" +
+      Math.random().toString(36).slice(2, 6).toUpperCase();
+    const f = (x) =>
+        x.toISOString().replace(/[-:]|\.\d{3}/g, ""),
+      lt = (x, zn) =>
+        x.toLocaleString("en-GB", {
+          timeZone: zn,
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+    const when = lt(st, z),
+      gl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Confirmed: Free consultation with Buildwith_Faith")}&dates=${f(st)}/${f(en)}&details=${enc(`Hi ${name.split(" ")[0]}, your free consultation with Buildwith_Faith is confirmed.\nTopic: ${topic}\nTime: ${when} (${tzLab(z)})\n\nWe will talk through your project, goals and budget.`)}&add=${enc(email)}`;
+    const D = {
+      ref,
+      date: new Date().toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      name,
+      email,
+      phone: phone(),
+      topic,
+      notes,
+      consult: {
+        client: when,
+        tz: tzLab(z),
+        mine: lt(st, mine),
+        mineTz: mine,
+        len,
+        gl,
+      },
+    };
+    const plain = [
+      `CONSULTATION REF: ${ref}`,
+      "",
+      `Client: ${name}`,
+      `Email: ${email}`,
+      `WhatsApp / phone: ${D.phone}`,
+      `Topic: ${topic}`,
+      `Requested: ${when} (${tzLab(z)}), ${len} minutes`,
+      `Your time: ${D.consult.mine} (${mine})`,
+      "",
+      `Notes: ${notes || "-"}`,
+      "",
+      `Confirm and add to Google Calendar: ${gl}`,
+    ].join("\n");
+    const b = $("#csub");
+    b.disabled = true;
+    b.textContent = "Sending…";
+    try {
+      const r = await BWFMail.sendConsult(D, plain);
+      root.innerHTML = `<div class="qdone"><h3>${r === "ok" ? "Request received ✓" : "Almost done"}</h3><p class="lead" style="margin-inline:auto">${r === "ok" ? `Thank you, ${E(name.split(" ")[0])}. A confirmation is on its way to ${E(email)}. Once we confirm your slot, you will get a Google Calendar invitation.` : "Your email app opened with your request. Press send to complete it."}</p><p><b>${E(when)}</b><br><small>${E(tzLab(z))} · ${len} minutes</small></p><a class="btn p" href="index.html">Back to home</a></div>`;
+    } catch (e) {
+      b.disabled = false;
+      b.textContent = "Request free consultation";
+      msg(
+        "We could not send your request. Check your connection and try again.",
+      );
+    }
+  };
+  const E = (s) =>
+    String(s).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
 })();

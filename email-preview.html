@@ -1,68 +1,20 @@
-<!doctype html><meta charset="utf-8" /><title>
-  Email preview
-</title>
-<style>
-  body {
-    margin: 0;
-    font-family: Arial;
-    background: #ddd;
-    padding: 16px;
-  }
-  h2 {
-    margin: 8px 0;
-  }
-  iframe {
-    width: 100%;
-    max-width: 680px;
-    height: 1250px;
-    border: 0;
-    background: #fff;
-    display: block;
-    margin: 0 auto 30px;
-  }
-</style>
-<h2>Client email</h2>
-<iframe id="c"></iframe>
-<h2>Your copy (owner)</h2>
-<iframe id="o"></iframe>
-<script src="js/config.js"></script>
-<script src="js/emails.js"></script>
+<!doctype html><meta charset="utf-8"><title>Email preview</title>
+<style>body{margin:0;font-family:Arial;background:#ddd;padding:16px}h2{margin:8px 0}iframe{width:100%;max-width:680px;height:1300px;border:0;background:#fff;display:block;margin:0 auto 30px}#err{display:none;background:#ffe9ee;color:#8a1230;padding:14px 18px;border-radius:10px;margin:10px auto;max-width:680px;white-space:pre-wrap}</style>
+<div id="err"></div>
+<h2>Client email</h2><iframe id="c"></iframe><h2>Your copy (owner)</h2><iframe id="o"></iframe><h2>Consultation: client email</h2><iframe id="cc2" style="height:1000px"></iframe><h2>Consultation: your copy</h2><iframe id="co" style="height:1000px"></iframe>
+<script>window.BWF=window.BWF||{};window.addEventListener('error',e=>{const b=document.getElementById('err');b.style.display='block';b.textContent+='Problem: '+e.message+(e.filename?'\nIn file: '+e.filename.split('/').slice(-2).join('/'):'')+'\n\n'})</script>
+<script src="js/config.js"></script><script src="js/emails.js"></script>
 <script>
-  // Preview only: uses the local logo if no public logo URL is set yet
-  if (!BWF.logoUrl && !BWF.siteUrl)
-    BWF.logoUrl = new URL(
-      "images/logo-white.png",
-      location.href,
-    ).href;
-  const D = {
-    ref: "BWF-261207-AB12",
-    date: "7 December 2026",
-    name: "Ada Okafor",
-    email: "ada@example.com",
-    phone: "+234 8012345678",
-    service: "Website",
-    budget: "$350 – $500",
-    rows: [
-      ["Project setup & design", "$100"],
-      ["4 pages × $50", "$200"],
-      ["SEO setup", "$40"],
-      ["Professional copywriting", "$60"],
-    ],
-    total: "$400",
-    start: "2027-02-10",
-    end: "2027-03-10",
-    notes:
-      "We run a boutique hotel and need a booking-ready website.\nWe love minimal designs.",
-    consult: {
-      client: "Tuesday, 12 January 2027, 15:00",
-      tz: "America – New York (UTC-5)",
-      mine: "Tuesday, 12 January 2027, 21:00",
-      mineTz: "Africa/Lagos",
-      len: "30",
-      gl: "https://calendar.google.com",
-    },
-    confirmUrl: "https://calendar.app.google/your-link",
-  };
-  document.getElementById("c").srcdoc = BWFMail.client(D);
-  document.getElementById("o").srcdoc = BWFMail.owner(D);
+try{
+ if(typeof BWFMail==='undefined')throw new Error('js/emails.js did not load. Check that it is inside the js folder, next to config.js.');
+ BWF.ownerEmail=BWF.ownerEmail||'you@example.com';BWF.phone=BWF.phone||'+234 000 000 0000';BWF.whatsapp=BWF.whatsapp||'2340000000000';
+ if(!BWF.logoUrl&&!BWF.siteUrl)BWF.logoUrl=new URL('images/logo-white.png',location.href).href;
+ const D={ref:'BWF-261207-AB12',date:'7 December 2026',name:'Ada Okafor',email:'ada@example.com',phone:'+234 8012345678',service:'Website',budget:'$350 – $500',
+ rows:[['Project setup & design','$100'],['4 pages × $50','$200'],['SEO setup','$40'],['Professional copywriting','$60']],total:'$400',start:'2027-02-10',end:'2027-03-10',
+ notes:'We run a boutique hotel and need a booking-ready website.\nWe love minimal designs.',
+ consult:{client:'Tuesday, 12 January 2027, 15:00',tz:'America – New York (UTC-5)',mine:'Tuesday, 12 January 2027, 21:00',mineTz:'Africa/Lagos',len:'30',gl:'https://calendar.google.com'},confirmUrl:'https://calendar.app.google/your-link'};
+ const P={ref:'CON-261207-XY34',date:'7 December 2026',name:'Ada Okafor',email:'ada@example.com',phone:'+234 8012345678',topic:'Website',notes:'We would like to redesign our hotel website.',consult:D.consult};
+ document.getElementById('cc2').srcdoc=BWFMail.consultClient(P);document.getElementById('co').srcdoc=BWFMail.consultOwner(P);
+ document.getElementById('c').srcdoc=BWFMail.client(D);document.getElementById('o').srcdoc=BWFMail.owner(D);
+}catch(e){const b=document.getElementById('err');b.style.display='block';b.textContent='Problem: '+e.message}
 </script>
