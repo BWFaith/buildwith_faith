@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8" /><title>
+  Email preview
+</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial;
+    background: #ddd;
+    padding: 16px;
+  }
+  h2 {
+    margin: 8px 0;
+  }
+  iframe {
+    width: 100%;
+    max-width: 680px;
+    height: 1250px;
+    border: 0;
+    background: #fff;
+    display: block;
+    margin: 0 auto 30px;
+  }
+</style>
+<h2>Client email</h2>
+<iframe id="c"></iframe>
+<h2>Your copy (owner)</h2>
+<iframe id="o"></iframe>
+<script src="js/config.js"></script>
+<script src="js/emails.js"></script>
+<script>
+  // Preview only: uses the local logo if no public logo URL is set yet
+  if (!BWF.logoUrl && !BWF.siteUrl)
+    BWF.logoUrl = new URL(
+      "images/logo-white.png",
+      location.href,
+    ).href;
+  const D = {
+    ref: "BWF-261207-AB12",
+    date: "7 December 2026",
+    name: "Ada Okafor",
+    email: "ada@example.com",
+    phone: "+234 8012345678",
+    service: "Website",
+    budget: "$350 – $500",
+    rows: [
+      ["Project setup & design", "$100"],
+      ["4 pages × $50", "$200"],
+      ["SEO setup", "$40"],
+      ["Professional copywriting", "$60"],
+    ],
+    total: "$400",
+    start: "2027-02-10",
+    end: "2027-03-10",
+    notes:
+      "We run a boutique hotel and need a booking-ready website.\nWe love minimal designs.",
+    consult: {
+      client: "Tuesday, 12 January 2027, 15:00",
+      tz: "America – New York (UTC-5)",
+      mine: "Tuesday, 12 January 2027, 21:00",
+      mineTz: "Africa/Lagos",
+      len: "30",
+      gl: "https://calendar.google.com",
+    },
+    confirmUrl: "https://calendar.app.google/your-link",
+  };
+  document.getElementById("c").srcdoc = BWFMail.client(D);
+  document.getElementById("o").srcdoc = BWFMail.owner(D);
+</script>

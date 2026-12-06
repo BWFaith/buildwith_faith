@@ -962,19 +962,39 @@ if (
       "PROJECT NOTES",
       $("#qnotes").value.trim() || "-",
     ];
+    let cs = null;
     if (c) {
       const z = $("#qctz").value,
+        mine = BWF.ownerTz || "Africa/Lagos",
         st = inst($("#qcd").value, $("#qct").value, z),
         en = new Date(+st + $("#qcl").value * 6e4),
         f = (x) =>
           x.toISOString().replace(/[-:]|\.\d{3}/g, ""),
-        mine = BWF.ownerTz || "Africa/Lagos";
+        lt = (x, zn) =>
+          x.toLocaleString("en-GB", {
+            timeZone: zn,
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        gl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Free consultation: " + name)}&dates=${f(st)}/${f(en)}&details=${enc("Project: " + s.n + " | Ref " + ref)}&add=${enc(email + "," + BWF.ownerEmail)}`;
+      cs = {
+        client: lt(st, z),
+        tz: tzLab(z),
+        mine: lt(st, mine),
+        mineTz: mine,
+        len: $("#qcl").value,
+        gl,
+      };
       m.push(
         "",
         "FREE CONSULTATION REQUEST",
-        `Client time: ${$("#qcd").value} at ${$("#qct").value} (${tzLab(z)}), ${$("#qcl").value} minutes`,
-        `Your time (${mine}): ${st.toLocaleString("en-GB", { timeZone: mine, dateStyle: "full", timeStyle: "short" })}`,
-        `Add to Google Calendar (invites both of you): https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Free consultation: " + name)}&dates=${f(st)}/${f(en)}&details=${enc("Project: " + s.n + " | Ref " + ref)}&add=${enc(email + "," + BWF.ownerEmail)}`,
+        `Client time: ${cs.client} (${cs.tz}), ${cs.len} minutes`,
+        `Your time: ${cs.mine} (${mine})`,
+        `Add to Google Calendar: ${gl}`,
       );
     }
     m.push(
@@ -985,18 +1005,36 @@ if (
     b.disabled = true;
     b.textContent = "Sending…";
     msg("", 0);
-    try {
-      const r = await send({
-        subject: `Project quote ${ref} – ${name}`,
-        client_name: name,
-        client_email: email,
-        message: m.join("\n"),
-      });
-      const cal =
-        BWF.gcalBooking &&
-        !BWF.gcalBooking.includes("your-appointment")
-          ? BWF.gcalBooking
+    const cal =
+      BWF.gcalBooking &&
+      !BWF.gcalBooking.includes("your-appointment")
+        ? BWF.gcalBooking
+        : BWF.siteUrl
+          ? BWF.siteUrl.replace(/\/$/, "") +
+            "/consultation.html"
           : "consultation.html";
+    const D = {
+      ref,
+      date: new Date().toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      name,
+      email,
+      phone: phone(),
+      service: s.n,
+      budget: label(t),
+      rows: L.map((l) => [l[0], fmt(l[1])]),
+      total: fmt(tot),
+      start: $("#qdate").value,
+      end: $("#qend").value,
+      notes: $("#qnotes").value.trim(),
+      consult: cs,
+      confirmUrl: cal,
+    };
+    try {
+      const r = await BWFMail.sendQuote(D, m.join("\n"));
       root.querySelector(".box").innerHTML =
         `<div class="qdone"><h3>${r === "ok" ? "Your project is booked ✓" : "Almost done"}</h3><p class="lead" style="margin-inline:auto">${r === "ok" ? `Your quote (${ref}) is on its way to ${email}, and our team has a copy. We will contact you on WhatsApp shortly.` : "Your email app opened with the quote. Press send to complete your booking."}</p><p><b style="font-size:1.6rem;font-family:Sora">${fmt(tot)}</b><br><small>Estimated total</small></p>${c ? `<a class="btn p" href="${cal}" target="_blank" rel="noopener">Confirm my consultation time</a>` : `<a class="btn p" href="${cal}" target="_blank" rel="noopener">Book a free consultation</a>`}</div>`;
     } catch (e) {
@@ -1082,4 +1120,193 @@ if (
   show(1);
   est();
   window.__Q = { S, CFG, plan, tiers, total, P };
+})();
+
+/* Buildwith_Faith designed quote emails. Load after config.js, before quote.js */
+window.BWFMail = (() => {
+  const E = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  const K = {
+    p: "#610070",
+    d: "#1d0422",
+    t: "#f6e8f9",
+    g: "#f2c46d",
+    m: "#6e5f73",
+    l: "#eadcee",
+    x: "#2b1f2e",
+  };
+  const F = "font-family:Arial,Helvetica,sans-serif;";
+  const site = () => (BWF.siteUrl || "").replace(/\/$/, "");
+  const logo = () =>
+    BWF.logoUrl ||
+    (site() ? site() + "/images/logo-white.png" : "");
+  const btn = (h, t, o = {}) =>
+    `<a href="${E(h)}" target="_blank" style="${F}display:inline-block;padding:14px 28px;border-radius:999px;font-size:15px;font-weight:bold;text-decoration:none;background:${o.bg || K.p};color:${o.fg || "#ffffff"};">${t}</a>`;
+  const head = (tag, bg) =>
+    `<tr><td style="background:${bg || K.p};padding:24px 32px"><table width="100%" role="presentation" cellpadding="0" cellspacing="0"><tr><td style="${F}">${logo() ? `<img src="${E(logo())}" width="40" height="40" alt="" style="display:inline-block;vertical-align:middle;border:0">` : ""}<span style="color:#ffffff;font-size:20px;font-weight:bold;vertical-align:middle;margin-left:10px">Buildwith_Faith</span></td><td align="right" style="${F}color:${K.g};font-size:12px;letter-spacing:2px;font-weight:bold">${tag}</td></tr></table></td></tr>`;
+  const shell = (pre, inner) =>
+    `<!doctype html><html><body style="margin:0;padding:0;background:#f7f4ef"><span style="display:none;max-height:0;overflow:hidden;opacity:0">${E(pre)}</span><table width="100%" role="presentation" cellpadding="0" cellspacing="0" style="background:#f7f4ef"><tr><td align="center" style="padding:24px 12px"><table width="600" role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">${inner}</table></td></tr></table></body></html>`;
+  const sec = (h) =>
+    `<tr><td style="${F}padding:14px 32px;color:${K.x};font-size:15px;line-height:1.6">${h}</td></tr>`;
+  const lab = (t) =>
+    `<div style="${F}font-size:12px;letter-spacing:2px;font-weight:bold;color:${K.p};margin-bottom:10px">${t}</div>`;
+  const items = (rows, total) =>
+    `<table width="100%" role="presentation" cellpadding="0" cellspacing="0" style="${F}font-size:15px;color:${K.x}"><tr><td style="padding:8px 0;border-bottom:2px solid ${K.p};font-size:12px;letter-spacing:1px;color:${K.m}">DESCRIPTION</td><td align="right" style="padding:8px 0;border-bottom:2px solid ${K.p};font-size:12px;letter-spacing:1px;color:${K.m}">AMOUNT</td></tr>${rows.map((r) => `<tr><td style="padding:12px 0;border-bottom:1px solid ${K.l}">${E(r[0])}</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${K.l};white-space:nowrap">${E(r[1])}</td></tr>`).join("")}<tr><td style="padding:16px 14px;background:${K.t};font-weight:bold;color:${K.p};font-size:16px">Estimated total</td><td align="right" style="padding:16px 14px;background:${K.t};font-weight:bold;color:${K.p};font-size:20px;white-space:nowrap">${E(total)}</td></tr></table>`;
+  const kv = (a) =>
+    `<table width="100%" role="presentation" cellpadding="0" cellspacing="0" style="${F}font-size:14px">${a
+      .filter((x) => x[1])
+      .map(
+        (x) =>
+          `<tr><td style="padding:7px 0;color:${K.m};width:38%;vertical-align:top">${x[0]}</td><td style="padding:7px 0;color:${K.x};font-weight:bold">${E(x[1])}</td></tr>`,
+      )
+      .join("")}</table>`;
+  const notes = (n) =>
+    n
+      ? `<div style="${F}margin-top:12px;padding:14px 16px;background:#faf6fb;border-radius:10px;font-size:14px;line-height:1.6;color:${K.x}"><b style="color:${K.m};font-size:12px;letter-spacing:1px">PROJECT NOTES</b><br>${E(n).replace(/\n/g, "<br>")}</div>`
+      : "";
+  const box = (inner, accent) =>
+    `<table width="100%" role="presentation" cellpadding="0" cellspacing="0" style="background:#fff8e8;border-left:4px solid ${accent || K.g};border-radius:8px"><tr><td style="${F}padding:20px 22px;color:${K.x};font-size:14px;line-height:1.6">${inner}</td></tr></table>`;
+  const dates = (D) =>
+    D.start || D.end
+      ? `${D.start || "Flexible"} to ${D.end || "Flexible"}`
+      : "";
+  const foot = `<tr><td style="${F}background:${K.d};padding:26px 32px;color:#cdb4d3;font-size:13px;line-height:1.7"><b style="color:#ffffff;font-size:15px">Questions?</b><br>Reply to this email or chat with us on WhatsApp.<br><br>${btn("https://wa.me/" + BWF.whatsapp, "Chat on WhatsApp", { bg: K.g, fg: K.d })}<br><br>Buildwith_Faith · Websites, apps, AI automation &amp; digital marketing<br>${E(BWF.ownerEmail)} · ${E(BWF.phone)}</td></tr>`;
+  const client = (D) => {
+    const first = E((D.name || "").split(" ")[0]);
+    const cons = D.consult
+      ? box(
+          `${lab("FREE CONSULTATION REQUEST")}<div style="font-size:18px;font-weight:bold;color:${K.d}">${E(D.consult.client)}</div><div style="color:${K.m}">${E(D.consult.tz)} · ${E(D.consult.len)} minutes</div><p style="margin:12px 0 16px">We have received your requested time. Confirm your slot on our calendar to lock it in and receive your Google Calendar invitation.</p>${btn(D.confirmUrl, "Confirm my consultation time")}`,
+        )
+      : box(
+          `${lab("FREE CONSULTATION")}<div style="font-size:17px;font-weight:bold;color:${K.d}">Want to talk it through?</div><p style="margin:8px 0 16px">Book a free 30 to 60 minute call to go over your project, scope and timeline.</p>${btn(D.confirmUrl, "Book my free consultation")}`,
+        );
+    const step = (n, t) =>
+      `<tr><td width="38" valign="top" style="padding:6px 0"><div style="${F}width:28px;height:28px;line-height:28px;text-align:center;border-radius:14px;background:${K.p};color:#fff;font-weight:bold;font-size:14px">${n}</div></td><td style="${F}padding:6px 0 6px 6px;font-size:14px;color:${K.x}">${t}</td></tr>`;
+    return shell(
+      `Your quote ${D.ref}: ${D.total}`,
+      head("PROJECT QUOTE") +
+        sec(
+          `<div style="font-size:24px;font-weight:bold;color:${K.d};margin-bottom:8px">Thank you, ${first}.</div>We have received your project request. Here is your estimate, and what happens next.<table width="100%" role="presentation" style="margin-top:16px;${F}font-size:13px;color:${K.m}"><tr><td>Quote reference<br><b style="color:${K.x};font-size:15px">${E(D.ref)}</b></td><td align="right">Date<br><b style="color:${K.x};font-size:15px">${E(D.date)}</b></td></tr></table>`,
+        ) +
+        sec(
+          lab("YOUR QUOTE") +
+            items(D.rows, D.total) +
+            `<div style="font-size:12px;color:${K.m};margin-top:10px">Your budget range: ${E(D.budget)}. This is an estimate. Final scope and price are confirmed after a short call.</div>`,
+        ) +
+        sec(
+          lab("PROJECT DETAILS") +
+            kv([
+              ["Service", D.service],
+              ["Budget range", D.budget],
+              ["Preferred dates", dates(D)],
+              ["WhatsApp / phone", D.phone],
+              ["Email", D.email],
+            ]) +
+            notes(D.notes),
+        ) +
+        sec(cons) +
+        sec(
+          lab("WHAT HAPPENS NEXT") +
+            `<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${step(1, "We review your request within one business day.")}${step(2, "We contact you on WhatsApp or email to confirm scope.")}${step(3, "You approve the final quote and we start building.")}</table>`,
+        ) +
+        foot,
+    );
+  };
+  const owner = (D) => {
+    const wa = String(D.phone).replace(/\D/g, "");
+    const cons = D.consult
+      ? box(
+          `${lab("FREE CONSULTATION REQUESTED")}<div style="font-size:17px;font-weight:bold;color:${K.d}">${E(D.consult.client)}</div><div style="color:${K.m}">Client time: ${E(D.consult.tz)} · ${E(D.consult.len)} min</div><div style="margin:6px 0 16px"><b>Your time:</b> ${E(D.consult.mine)} (${E(D.consult.mineTz)})</div>${btn(D.consult.gl, "Add to Google Calendar")}<div style="font-size:12px;color:${K.m};margin-top:10px">This creates the event and invites the client.</div>`,
+        )
+      : "";
+    return shell(
+      `New booking from ${D.name}: ${D.total}`,
+      head("NEW BOOKING", K.d) +
+        sec(
+          `<div style="font-size:12px;letter-spacing:2px;font-weight:bold;color:${K.p}">NEW QUOTE BOOKING</div><div style="font-size:24px;font-weight:bold;color:${K.d};margin:6px 0">${E(D.name)}</div><table width="100%" role="presentation" style="${F}"><tr><td style="font-size:13px;color:${K.m}">${E(D.service)} · ${E(D.budget)}<br>Ref ${E(D.ref)} · ${E(D.date)}</td><td align="right" style="font-size:26px;font-weight:bold;color:${K.p};white-space:nowrap">${E(D.total)}</td></tr></table>`,
+        ) +
+        sec(
+          lab("CONTACT THE CLIENT") +
+            kv([
+              ["Email", D.email],
+              ["WhatsApp / phone", D.phone],
+            ]) +
+            `<div style="margin-top:14px">${btn("mailto:" + D.email + "?subject=" + encodeURIComponent("Your project quote " + D.ref), "Reply by email")}&nbsp; ${btn("https://wa.me/" + wa, "WhatsApp client", { bg: "#1faa59" })}</div>`,
+        ) +
+        (cons ? sec(cons) : "") +
+        sec(
+          lab("QUOTE BREAKDOWN") + items(D.rows, D.total),
+        ) +
+        sec(
+          lab("PROJECT DETAILS") +
+            kv([["Preferred dates", dates(D)]]) +
+            notes(D.notes),
+        ) +
+        `<tr><td style="${F}background:${K.d};padding:18px 32px;color:#cdb4d3;font-size:12px">Sent automatically from your website quote form.</td></tr>`,
+    );
+  };
+  const post = (to, subject, html, replyTo) => {
+    const C = BWF.emailjs;
+    return fetch(
+      "https://api.emailjs.com/api/v1.0/email/send",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_id: C.service,
+          template_id: C.quoteTemplate || C.template,
+          user_id: C.key,
+          template_params: {
+            to_email: to,
+            subject,
+            html,
+            reply_to: replyTo,
+          },
+        }),
+      },
+    ).then((r) => {
+      if (!r.ok) throw new Error("EmailJS " + r.status);
+    });
+  };
+  async function sendQuote(D, plain) {
+    const C = BWF.emailjs;
+    if (C.key.startsWith("YOUR_")) {
+      location.href = `mailto:${BWF.ownerEmail}?subject=${encodeURIComponent("Project quote " + D.ref + " – " + D.name)}&body=${encodeURIComponent(plain)}`;
+      return "mailto";
+    }
+    await post(
+      D.email,
+      `Your Buildwith_Faith project quote (${D.ref})`,
+      client(D),
+      BWF.ownerEmail,
+    );
+    const o = () =>
+      post(
+        BWF.ownerEmail,
+        `New quote booking: ${D.name} · ${D.total} (${D.ref})`,
+        owner(D),
+        D.email,
+      );
+    try {
+      await o();
+    } catch {
+      try {
+        await o();
+      } catch (e) {
+        console.warn("Owner copy failed", e);
+      }
+    }
+    return "ok";
+  }
+  return { client, owner, sendQuote };
 })();

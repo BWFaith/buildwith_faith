@@ -14,4 +14,12 @@ window.BWF = {
   }, // see README
   hourly: 25,
   ownerTz: "Africa/Lagos",
+  siteUrl: "https://buildwithfaith.vercel.app", // your live website address, no slash at the end
+  logoUrl: "", // optional: full link to a logo image, if you host it elsewhere
+  emailjs: {
+    service: "service_18er0lt",
+    template: "template_ydgra32",
+    quoteTemplate: "template_4k5m0ap",
+    key: "vteUkNsrYQfyukipJ",
+  },
 };
