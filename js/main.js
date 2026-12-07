@@ -279,7 +279,7 @@ const fab = document.createElement("div");
 fab.className = "fab";
 const ic = (f) =>
   `<img class="fi" src="${f}" alt="" width="22" height="22">`;
-fab.innerHTML = `<a class="f-up" href="${BWF.upwork}" target="_blank" rel="noopener" aria-label="Hire on Upwork">${ic("assets/images/upwork-icon.svg")}<span>Hire on Upwork</span></a><a class="f-wa" href="https://wa.me/${BWF.whatsapp}?text=Hi%20Buildwith_Faith" target="_blank" rel="noopener" aria-label="WhatsApp">${ic("assets/images/whatsapp-svgrepo-com.svg")}<span>WhatsApp</span></a><a class="f-call" href="tel:${BWF.phone}" aria-label="Call">📞<span>Call us</span></a><button class="f-ai" aria-label="Open AI assistant">${ic("assets/images/chat-svgrepo-com.svg")}<span>Ask Faith AI</span></button>`;
+fab.innerHTML = `<a class="f-up" href="${BWF.upwork}" target="_blank" rel="noopener" aria-label="Hire on Upwork">${ic("assets/images/upwork-icon.svg")}<span>Hire on Upwork</span></a><a class="f-wa" href="https://wa.me/${BWF.whatsapp}?text=Hi%20Buildwith_Faith" target="_blank" rel="noopener" aria-label="WhatsApp">${ic("assets/images/whatsapp-svgrepo-com.svg")}<span>WhatsApp</span></a><a class="f-call" href="tel:${BWF.phone}" aria-label="Call">${ic("assets/images/call.svg")}<span>Call us</span></a><button class="f-ai" aria-label="Open AI assistant">${ic("assets/images/chat-svgrepo-com.svg")}<span>Ask Faith AI</span></button>`;
 document.body.append(fab);
 const ch = document.createElement("div");
 ch.className = "chat";
